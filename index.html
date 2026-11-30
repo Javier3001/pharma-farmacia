@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHARMA OPTIMIZER</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--blue:#1D4ED8;--blue2:#3B82F6;--light:#EAF2FF;--green:#22A55B;--orange:#F59E0B;--purple:#7C5CE0;--red:#EF4444;--gray:#64748B;--ink:#111C3A;--border:#E6EBF3;--bg:#F5F7FB}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:#1F2A44}
+.app{display:flex;min-height:100vh}.sidebar{width:260px;background:#fff;border-right:1px solid var(--border);padding:20px 16px;position:fixed;inset:0 auto 0 0;overflow-y:auto;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 6px 16px}.brand-logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#2F80ED,#1D4ED8);display:grid;place-items:center;font-size:24px;box-shadow:0 6px 14px #1d4ed847}.brand-name{font-weight:800;color:var(--ink);font-size:1.15rem}.brand-sub{font-size:.78rem;color:var(--gray);letter-spacing:.2px}
+.sidebar hr{border:0;border-top:1px solid #EDF1F7;margin:12px 0}.menu-label{font-size:.72rem;color:#94A3B8;font-weight:800;letter-spacing:.7px;padding:6px 10px}
+.nav{display:flex;flex-direction:column;gap:4px}.nav button{border:0;background:transparent;text-align:left;padding:11px 14px;border-radius:10px;cursor:pointer;color:#334155;font:500 .95rem Inter}.nav button:hover{background:#F1F5FB}.nav button.active{background:#E5EEFF;color:var(--blue);font-weight:700}
+.side-card{background:#F5F8FF;border:1px solid #E1EAFB;border-radius:14px;padding:14px;text-align:center;margin-top:20px}.side-card strong{color:var(--blue);font-size:.92rem}.side-card small{display:block;color:var(--gray);margin-top:5px;line-height:1.4}
+main{margin-left:260px;width:calc(100% - 260px);padding:28px;max-width:1600px}
+.topbar,.card,.metric{background:white;border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 10px #14285a0a}
+.topbar{padding:18px 26px;margin-bottom:20px}.main-title{font-size:1.7rem;font-weight:800;color:var(--ink);letter-spacing:-.5px}.subtitle{color:var(--gray);margin-top:4px}.meta{display:inline-block;background:var(--light);color:var(--blue);font-size:.82rem;font-weight:600;padding:5px 12px;border-radius:999px;margin-top:10px}
+.page{display:none}.page.active{display:block}.section-title{font-size:1.45rem;font-weight:800;color:var(--ink);margin:8px 0}.muted{color:var(--gray);line-height:1.6}.grid{display:grid;gap:16px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.metric{padding:18px 20px;display:flex;gap:14px;align-items:center;min-height:96px}.metric-icon{width:48px;height:48px;border-radius:50%;background:#E3EDFF;display:grid;place-items:center;font-size:21px}.metric:nth-child(2) .metric-icon{background:#DDF4E6}.metric:nth-child(3) .metric-icon{background:#EBE5FB}.metric:nth-child(4) .metric-icon{background:#FDEFD2}.metric-label{font-size:.84rem;color:var(--gray);font-weight:600}.metric-value{font-size:1.4rem;color:var(--ink);font-weight:800;margin-top:5px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px;margin-bottom:16px}.card h3{font-size:1.05rem;color:#1F2D55;margin:0 0 14px}.chart-box{height:310px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:white}th,td{padding:11px 10px;border-bottom:1px solid #EDF1F7;text-align:left}th{color:#475569;background:#F8FAFC;font-weight:700}td input{width:100%;min-width:80px;border:1px solid #D5DEEB;border-radius:8px;padding:8px;color:#1F2A44;font:inherit}td input:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px}button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;font:700 .9rem Inter}button.primary{background:linear-gradient(135deg,#2F80ED,#1D4ED8);color:white;box-shadow:0 6px 14px #1d4ed838}button.secondary{background:#EAF2FF;color:var(--blue)}button.danger{background:#FEE2E2;color:#B91C1C}button:hover{filter:brightness(.97);transform:translateY(-1px)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.notice{padding:13px 16px;border-radius:12px;background:#EAF2FF;color:#1D4ED8;margin:12px 0}.success{background:#E7F7ED;color:#16743C}.warning{background:#FFF7E5;color:#8A5700}
+input[type=number]{border:1px solid #D5DEEB;border-radius:10px;padding:10px 12px;background:#fff;color:#1F2A44;font:inherit}
+.form-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.form-row label{font-weight:600;color:#475569}.form-row input{width:150px}
+.formula{font-size:1.15rem;background:#F8FAFC;padding:15px;border-radius:10px;overflow:auto;font-family:Cambria,serif}
+footer{text-align:center;color:var(--gray);font-size:12px;padding:24px 8px}
+@media(max-width:1000px){.sidebar{width:220px}main{margin-left:220px;width:calc(100% - 220px);padding:18px}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.app{display:block}.sidebar{position:relative;width:100%;height:auto;padding:12px}.brand{padding-bottom:8px}.nav{display:grid;grid-template-columns:repeat(2,1fr)}main{margin:0;width:100%;padding:14px}.two{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.topbar{padding:16px}.main-title{font-size:1.35rem}.metric{padding:14px}.metric-value{font-size:1.15rem}}
+@media(max-width:440px){.metrics{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}.chart-box{height:270px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand"><div class="brand-logo">💊</div><div><div class="brand-name">PHARMA</div><div class="brand-sub">OPTIMIZER</div></div></div>
+<hr><div class="menu-label">MENÚ PRINCIPAL</div>
+<nav class="nav">
+<button class="active" data-page="dashboard">🏠 Panel principal</button>
+<button data-page="products">💊 Gestión de productos</button>
+<button data-page="simulation">🧪 Simulación</button>
+<button data-page="sensitivity">📈 Análisis de sensibilidad</button>
+<button data-page="model">🧮 Modelo matemático</button>
+<button data-page="reports">📊 Reportes</button>
+<button data-page="about">ℹ️ Acerca del sistema</button>
+</nav><hr>
+<div class="side-card"><strong>Versión 1.0 | Proyecto ABR 2026</strong><small>Desarrollado para Investigación de Operaciones I</small></div>
+</aside>
+<main>
+<header class="topbar"><div class="main-title">💊 PHARMA OPTIMIZER</div><div class="subtitle">Sistema inteligente de optimización de inventario farmacéutico</div><div class="meta">UNIVERSIDAD CONTINENTAL &nbsp;|&nbsp; Investigación de Operaciones I &nbsp;|&nbsp; Proyecto ABR</div></header>
+
+<section id="dashboard" class="page active">
+<div class="section-title">Panel de control</div><p class="muted">Resumen general del sistema de optimización de inventario de farmacia.</p>
+<div class="grid metrics" id="dashboardMetrics"></div>
+<div class="grid two"><div class="card"><h3>Distribución de inventario</h3><div class="chart-box"><canvas id="allocationChart"></canvas></div></div><div class="card"><h3>Participación del ingreso</h3><div class="chart-box"><canvas id="incomeChart"></canvas></div></div></div>
+<div class="card"><h3>Resultado de optimización</h3><div id="dashboardTable" class="table-wrap"></div><div id="dashboardMessage" class="notice success"></div></div>
+</section>
+
+<section id="products" class="page">
+<div class="section-title">Gestión de productos</div><p class="muted">Consulta y modifica los parámetros históricos utilizados por el modelo.</p>
+<div class="notice">Los datos iniciales corresponden a los ocho productos del informe. Si editas un valor, el simulador utilizará el nuevo parámetro.</div>
+<div class="card"><div class="table-wrap" id="productsTable"></div><div class="actions"><button class="primary" id="saveProducts">Guardar cambios de productos</button><button class="secondary" id="resetProducts">Restaurar datos iniciales</button></div><div id="productMsg"></div></div>
+<h3>Indicadores históricos</h3><div class="grid metrics" id="historicalMetrics"></div>
+</section>
+
+<section id="simulation" class="page">
+<div class="section-title">Simulación de inventario</div><p class="muted">Modifica la capacidad mensual para observar cómo cambia la asignación óptima.</p>
+<div class="card"><div class="form-row"><label for="capacityInput">Capacidad mensual disponible (unidades)</label><input type="number" id="capacityInput" min="0" max="10000" step="10" value="250"><button class="primary" id="runSimulation">EJECUTAR OPTIMIZACIÓN</button></div><div id="simResults"></div></div>
+</section>
+
+<section id="sensitivity" class="page">
+<div class="section-title">Análisis de sensibilidad</div><p class="muted">Compara el comportamiento del modelo al modificar la capacidad mensual.</p>
+<div class="card"><h3>Comparación de escenarios</h3><div id="sensitivityTable" class="table-wrap"></div><div class="chart-box" style="margin-top:20px"><canvas id="sensitivityChart"></canvas></div></div>
+<div class="card"><h3>Precio sombra y holgura</h3><div class="form-row"><label for="lpCapacity">Capacidad para analizar la relajación lineal</label><input type="number" id="lpCapacity" min="1" max="10000" value="250" step="10"><button class="secondary" id="runLP">Analizar</button></div><div id="lpResults"></div></div>
+</section>
+
+<section id="model" class="page">
+<div class="section-title">Formulación matemática</div><p class="muted">El sistema utiliza programación lineal entera para optimizar la asignación mensual.</p>
+<div class="card"><h3>Función objetivo</h3><div class="formula">Maximizar Z = Σᵢ₌₁⁸ pᵢ xᵢ</div><p>Maximizar el ingreso bruto mensual estimado de los ocho productos seleccionados.</p></div>
+<div class="card"><h3>Restricciones</h3><div class="formula">Σᵢ₌₁⁸ xᵢ ≤ C</div><p>R1. La suma de las unidades asignadas no debe superar la capacidad mensual.</p><div class="formula">xᵢ ≤ dᵢ</div><p>R2. La asignación de cada producto no debe superar su demanda mensual estimada.</p><div class="formula">xᵢ ≥ 0</div><p>R3. No negatividad de las variables.</p><div class="formula">xᵢ ∈ ℤ</div><p>R4. Las cantidades asignadas deben ser enteras.</p></div>
+<div class="card"><h3>Parámetros del modelo</h3><ul><li><b>xᵢ:</b> unidades mensuales asignadas.</li><li><b>pᵢ:</b> ingreso promedio histórico por unidad.</li><li><b>dᵢ:</b> demanda promedio mensual estimada.</li><li><b>C:</b> capacidad mensual disponible.</li><li><b>Z:</b> ingreso bruto mensual estimado.</li></ul></div>
+<div class="card"><h3>Método computacional</h3><p>En esta versión HTML, la solución entera se calcula con un algoritmo de asignación por prioridad de ingreso unitario, equivalente al óptimo para este modelo de una sola restricción de capacidad y límites de demanda.</p><div class="notice success">El sistema verifica los límites de capacidad, demanda y la integridad de las cantidades.</div></div>
+</section>
+
+<section id="reports" class="page">
+<div class="section-title">Reportes del sistema</div><p class="muted">Genera y descarga los resultados de la optimización.</p>
+<div class="card"><h3>Resumen ejecutivo</h3><div class="grid metrics" id="reportMetrics"></div><div id="reportTable" class="table-wrap"></div><div class="actions"><button class="primary" id="downloadExcel">📥 DESCARGAR REPORTE EN EXCEL</button><button class="secondary" id="downloadCSV">📄 DESCARGAR REPORTE EN CSV</button></div><small id="reportDate" class="muted"></small></div>
+</section>
+
+<section id="about" class="page">
+<div class="section-title">Acerca de PHARMA OPTIMIZER</div>
+<div class="card"><p><b>PHARMA OPTIMIZER</b> es un sistema de apoyo a la planificación de inventario farmacéutico.</p><p>Su finalidad es determinar una asignación mensual de unidades entre ocho productos seleccionados a partir de su comportamiento histórico de ventas.</p><h3>Tecnologías utilizadas</h3><ul><li>HTML, CSS y JavaScript.</li><li>Chart.js para visualización.</li><li>SheetJS para exportación Excel.</li></ul><h3>Metodología</h3><p>Programación Lineal Entera (PLE).</p><h3>Alcance y limitaciones</h3><p>La función objetivo maximiza el ingreso bruto estimado, no la utilidad neta.</p><p>La capacidad mensual de 250 unidades es un supuesto académico del informe, no una medición real.</p><p>Los resultados son una herramienta de apoyo y no sustituyen la revisión del profesional farmacéutico.</p><p>La asignación debe complementarse con criterios sanitarios, stock real, costos, vencimientos y condiciones de almacenamiento.</p></div>
+<div class="card"><h3>Información académica</h3><p><b>Universidad:</b> Universidad Continental</p><p><b>Facultad:</b> Ingeniería</p><p><b>Carrera:</b> Ingeniería de Sistemas</p><p><b>Curso:</b> Investigación de Operaciones I</p><p><b>Docente:</b> Prof. Carlos Nieto</p><p><b>Proyecto:</b> Optimización de inventario en farmacia</p><p><b>Periodo:</b> 2026-20</p><div class="notice success">PHARMA OPTIMIZER | Sistema de simulación académica</div></div>
+</section>
+<footer>PHARMA OPTIMIZER | Universidad Continental<br>Proyecto ABR - Investigación de Operaciones I<br>Herramienta académica de apoyo a la toma de decisiones</footer>
+</main>
+</div>
+<script>
+const initialProducts=[
+{Producto:"NOGESTROL 1 X 1 TABLETA",Unidades_historicas:377,Ingreso_historico:5655.00,Demanda_mensual:15.71},
+{Producto:"LEVO-DEL 5MG TAB X 100",Unidades_historicas:2657,Ingreso_historico:5314.00,Demanda_mensual:110.71},
+{Producto:"PANADOL ANTIGRIPAL X 52 SOBRES",Unidades_historicas:1928,Ingreso_historico:4820.00,Demanda_mensual:80.33},
+{Producto:"DOLO NEUROBION FORTE TAB 200",Unidades_historicas:1298,Ingreso_historico:3628.40,Demanda_mensual:54.08},
+{Producto:"MIODEL RELAX X 100 TABLETAS",Unidades_historicas:1702,Ingreso_historico:3404.00,Demanda_mensual:70.92},
+{Producto:"ENDDOL IBUPROFENO + PARACETAMOL",Unidades_historicas:1973,Ingreso_historico:2950.50,Demanda_mensual:82.21},
+{Producto:"ENTEROGERMINA X 10 AMPOLLAS",Unidades_historicas:706,Ingreso_historico:2738.00,Demanda_mensual:29.42},
+{Producto:"DEXAMETASONA 4MG/2ML X 100",Unidades_historicas:807,Ingreso_historico:2421.00,Demanda_mensual:33.62}
+];
+let products=initialProducts.map(x=>({...x})), capacity=250, lastSimulation=null, charts={};
+const fmtMoney=n=>"S/ "+Number(n).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtNum=n=>Number(n).toLocaleString("es-PE",{maximumFractionDigits:2});
+function prepared(){return products.map(p=>({...p,Ingreso_unitario:p.Ingreso_historico/p.Unidades_historicas,Limite_entero:Math.floor(p.Demanda_mensual+1e-9)}))}
+function optimize(cap){
+ let data=prepared(), sorted=[...data].sort((a,b)=>b.Ingreso_unitario-a.Ingreso_unitario), left=Math.max(0,Math.floor(cap));
+ sorted.forEach(p=>{p.Asignacion_optima=Math.min(p.Limite_entero,left);left-=p.Asignacion_optima});
+ data.forEach(p=>{let s=sorted.find(x=>x.Producto===p.Producto);p.Asignacion_optima=s.Asignacion_optima;p.Ingreso_asignado=p.Ingreso_unitario*p.Asignacion_optima});
+ let units=data.reduce((s,p)=>s+p.Asignacion_optima,0),income=data.reduce((s,p)=>s+p.Ingreso_asignado,0);
+ return {datos:data,ingreso:income,unidades:units,capacidad_libre:Math.max(0,Math.floor(cap)-units),porcentaje:cap>0?units/cap*100:0,capacidad:cap};
+}
+function tableHTML(data,cols){return `<table><thead><tr>${cols.map(c=>`<th>${c.label}</th>`).join("")}</tr></thead><tbody>${data.map(row=>`<tr>${cols.map(c=>`<td>${c.render?c.render(row):row[c.key]}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+function resultCols(){return [{key:"Producto",label:"Producto"},{key:"Demanda_mensual",label:"Demanda mensual",render:r=>fmtNum(r.Demanda_mensual)},{key:"Ingreso_unitario",label:"Ingreso por unidad",render:r=>fmtMoney(r.Ingreso_unitario)},{key:"Asignacion_optima",label:"Asignación óptima"},{key:"Ingreso_asignado",label:"Ingreso asignado",render:r=>fmtMoney(r.Ingreso_asignado)}]}
+function metricsHTML(items){return items.map((m,i)=>`<div class="metric"><div class="metric-icon">${m.icon}</div><div><div class="metric-label">${m.label}</div><div class="metric-value">${m.value}</div></div></div>`).join("")}
+function setMetrics(id,items){document.getElementById(id).innerHTML=items.map(m=>`<div class="metric"><div class="metric-icon">${m.icon}</div><div><div class="metric-label">${m.label}</div><div class="metric-value">${m.value}</div></div></div>`).join("")}
+function chartDestroy(k){if(charts[k])charts[k].destroy()}
+function renderDashboard(){
+ let r=optimize(capacity);
+ setMetrics("dashboardMetrics",[{icon:"💊",label:"Productos analizados",value:products.length},{icon:"📦",label:"Capacidad mensual",value:capacity+" unidades"},{icon:"✅",label:"Unidades recomendadas",value:r.unidades},{icon:"💰",label:"Ingreso bruto estimado",value:fmtMoney(r.ingreso)}]);
+ document.getElementById("dashboardTable").innerHTML=tableHTML(r.datos,resultCols());
+ document.getElementById("dashboardMessage").textContent=`El sistema encontró una asignación de ${r.unidades} unidades, con un ingreso bruto estimado de ${fmtMoney(r.ingreso)}.`;
+ chartDestroy("alloc");chartDestroy("pie");
+ charts.alloc=new Chart(document.getElementById("allocationChart"),{type:"bar",data:{labels:r.datos.map(x=>x.Producto),datasets:[{label:"Asignación",data:r.datos.map(x=>x.Asignacion_optima),backgroundColor:"#3B82F6"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:60,minRotation:35}},y:{beginAtZero:true}}}});
+ charts.pie=new Chart(document.getElementById("incomeChart"),{type:"doughnut",data:{labels:r.datos.map(x=>x.Producto),datasets:[{data:r.datos.map(x=>x.Ingreso_asignado),backgroundColor:["#3B82F6","#22A55B","#F59E0B","#7C5CE0","#EF4444","#14B8A6","#EC4899","#94A3B8"]}]},options:{responsive:true,maintainAspectRatio:false}});
+}
+function renderProducts(){
+ let cols=["Producto","Unidades_historicas","Ingreso_historico","Demanda_mensual"];
+ document.getElementById("productsTable").innerHTML=`<table><thead><tr><th>Producto</th><th>Unidades históricas</th><th>Ingreso histórico (S/)</th><th>Demanda mensual</th></tr></thead><tbody>${products.map((p,i)=>`<tr><td>${p.Producto}</td><td><input type="number" min="1" step="1" data-i="${i}" data-k="Unidades_historicas" value="${p.Unidades_historicas}"></td><td><input type="number" min="0.01" step="0.01" data-i="${i}" data-k="Ingreso_historico" value="${p.Ingreso_historico}"></td><td><input type="number" min="0" step="0.01" data-i="${i}" data-k="Demanda_mensual" value="${p.Demanda_mensual}"></td></tr>`).join("")}</tbody></table>`;
+ let sumUnits=products.reduce((s,p)=>s+p.Unidades_historicas,0),sumIncome=products.reduce((s,p)=>s+p.Ingreso_historico,0),sumDemand=products.reduce((s,p)=>s+p.Demanda_mensual,0);
+ setMetrics("historicalMetrics",[{icon:"📦",label:"Unidades históricas",value:sumUnits.toLocaleString("es-PE")},{icon:"💰",label:"Ingreso histórico",value:fmtMoney(sumIncome)},{icon:"📈",label:"Demanda mensual total",value:fmtNum(sumDemand)}]);
+}
+function renderSimulation(r){
+ let el=document.getElementById("simResults");
+ el.innerHTML=`<hr><h3>Resultados de la simulación</h3><div class="grid metrics">${[{icon:"📦",label:"Unidades asignadas",value:r.unidades},{icon:"💰",label:"Ingreso bruto mensual",value:fmtMoney(r.ingreso)},{icon:"🟢",label:"Capacidad libre",value:r.capacidad_libre}].map(m=>`<div class="metric"><div class="metric-icon">${m.icon}</div><div><div class="metric-label">${m.label}</div><div class="metric-value">${m.value}</div></div></div>`).join("")}</div><h3>Asignación recomendada</h3><div class="table-wrap">${tableHTML(r.datos,[{key:"Producto",label:"Producto"},{key:"Demanda_mensual",label:"Demanda mensual",render:x=>fmtNum(x.Demanda_mensual)},{key:"Asignacion_optima",label:"Asignación óptima"},{key:"Ingreso_asignado",label:"Ingreso asignado",render:x=>fmtMoney(x.Ingreso_asignado)}])}</div><h3>Uso de capacidad</h3><div style="height:14px;background:#e5e7eb;border-radius:20px;overflow:hidden"><div style="height:100%;width:${Math.min(100,r.porcentaje)}%;background:linear-gradient(90deg,#3B82F6,#1D4ED8)"></div></div><p>Capacidad utilizada: ${r.porcentaje.toFixed(2)}%</p><div class="notice ${r.capacidad_libre===0?"success":""}">${r.capacidad_libre===0?"Se utilizó toda la capacidad disponible.":`Quedan ${r.capacidad_libre} unidades de capacidad sin utilizar.`}</div>`;
+}
+function renderSensitivity(){
+ let caps=[200,250,300],results=caps.map(c=>optimize(c));
+ document.getElementById("sensitivityTable").innerHTML=tableHTML(results,[{key:"capacidad",label:"Capacidad"},{key:"unidades",label:"Unidades asignadas"},{key:"ingreso",label:"Ingreso bruto estimado",render:r=>fmtMoney(r.ingreso)},{key:"capacidad_libre",label:"Capacidad libre"}]);
+ chartDestroy("sens");
+ charts.sens=new Chart(document.getElementById("sensitivityChart"),{type:"line",data:{labels:caps,datasets:[{label:"Ingreso bruto estimado (S/)",data:results.map(x=>x.ingreso),borderColor:"#3B82F6",backgroundColor:"#3B82F6",borderWidth:4,pointRadius:6,tension:.2}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}});
+}
+function lpAnalyze(cap){
+ // Continuous knapsack relaxation; fractional allocation at marginal item gives the LP shadow value while capacity binds.
+ let data=prepared().sort((a,b)=>b.Ingreso_unitario-a.Ingreso_unitario),left=cap,income=0,allocation=[];
+ for(let p of data){let qty=Math.min(p.Demanda_mensual,left);allocation.push(qty);income+=qty*p.Ingreso_unitario;left-=qty;if(left<=1e-9)break;}
+ let shadow=(left>1e-9)?0:(data.find((p,i)=>allocation[i] < p.Demanda_mensual-1e-9)?.Ingreso_unitario||0);
+ return {income,shadow,slack:Math.max(0,left)};
+}
+function renderLP(cap){let r=lpAnalyze(cap);document.getElementById("lpResults").innerHTML=`<div class="grid metrics">${[{icon:"💰",label:"Ingreso de relajación",value:fmtMoney(r.income)},{icon:"📈",label:"Precio sombra",value:fmtMoney(r.shadow)},{icon:"↔️",label:"Holgura",value:fmtNum(r.slack)}].map(m=>`<div class="metric"><div class="metric-icon">${m.icon}</div><div><div class="metric-label">${m.label}</div><div class="metric-value">${m.value}</div></div></div>`).join("")}</div><div class="notice">El precio sombra corresponde a la relajación lineal del modelo, donde las variables pueden tomar valores continuos. No debe interpretarse como el valor marginal exacto del modelo entero.</div>`}
+function renderReports(){
+ let r=optimize(capacity);setMetrics("reportMetrics",[{icon:"💰",label:"Ingreso bruto estimado",value:fmtMoney(r.ingreso)},{icon:"📦",label:"Unidades asignadas",value:r.unidades},{icon:"📏",label:"Capacidad",value:capacity},{icon:"🟢",label:"Capacidad libre",value:r.capacidad_libre}]);
+ document.getElementById("reportTable").innerHTML=tableHTML(r.datos,resultCols());
+ document.getElementById("reportDate").textContent="Fecha de generación: "+new Date().toLocaleString("es-PE");
+}
+function refresh(){renderDashboard();renderProducts();renderSensitivity();renderReports()}
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(btn.dataset.page).classList.add("active");if(btn.dataset.page==="dashboard")renderDashboard();if(btn.dataset.page==="products")renderProducts();if(btn.dataset.page==="sensitivity")renderSensitivity();if(btn.dataset.page==="reports")renderReports()}));
+document.getElementById("saveProducts").addEventListener("click",()=>{let inputs=[...document.querySelectorAll("#productsTable input")];let temp=products.map(p=>({...p}));inputs.forEach(inp=>temp[+inp.dataset.i][inp.dataset.k]=Number(inp.value));let valid=temp.every(p=>p.Unidades_historicas>0&&p.Ingreso_historico>0&&p.Demanda_mensual>=0&&Number.isFinite(p.Demanda_mensual));if(!valid){document.getElementById("productMsg").innerHTML='<div class="notice warning">Verifica que las unidades y los ingresos sean positivos y la demanda no sea negativa.</div>';return;}products=temp;refresh();document.getElementById("productMsg").innerHTML='<div class="notice success">Los parámetros se actualizaron correctamente.</div>'});
+document.getElementById("resetProducts").addEventListener("click",()=>{products=initialProducts.map(p=>({...p}));refresh();document.getElementById("productMsg").innerHTML='<div class="notice success">Se restauraron los datos iniciales.</div>'});
+document.getElementById("runSimulation").addEventListener("click",()=>{let c=Number(document.getElementById("capacityInput").value);if(!Number.isFinite(c)||c<0||c>10000){document.getElementById("simResults").innerHTML='<div class="notice warning">Ingresa una capacidad entre 0 y 10 000.</div>';return;}capacity=Math.floor(c);lastSimulation=optimize(capacity);renderSimulation(lastSimulation);refresh()});
+document.getElementById("runLP").addEventListener("click",()=>{let c=Number(document.getElementById("lpCapacity").value);if(c<1||c>10000){document.getElementById("lpResults").innerHTML='<div class="notice warning">Capacidad válida: de 1 a 10 000.</div>';return;}renderLP(c)});
+document.getElementById("downloadCSV").addEventListener("click",()=>{let r=optimize(capacity),rows=[["Producto","Demanda mensual","Ingreso unitario","Asignación óptima","Ingreso asignado"],...r.datos.map(p=>[p.Producto,p.Demanda_mensual,p.Ingreso_unitario,p.Asignacion_optima,p.Ingreso_asignado])];let csv=rows.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");downloadBlob("\ufeff"+csv,"Reporte_Pharma_Optimizer.csv","text/csv;charset=utf-8")});
+document.getElementById("downloadExcel").addEventListener("click",()=>{let r=optimize(capacity);if(!window.XLSX){alert("No se pudo cargar la biblioteca de Excel. Descarga el CSV.");return;}let ws=XLSX.utils.json_to_sheet(r.datos),summary=XLSX.utils.aoa_to_sheet([["Indicador","Resultado"],["Capacidad mensual",capacity],["Unidades asignadas",r.unidades],["Capacidad libre",r.capacidad_libre],["Ingreso bruto estimado",r.ingreso]]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Asignacion");XLSX.utils.book_append_sheet(wb,summary,"Resumen");XLSX.writeFile(wb,"Reporte_Pharma_Optimizer.xlsx")});
+function downloadBlob(content,name,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+refresh();
+</script>
+</body>
+</html>
